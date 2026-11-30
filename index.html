@@ -83,10 +83,6 @@ details{background:var(--surf);border:1px solid var(--line);border-radius:16px;p
 .sc{font-weight:700;color:var(--mut)}
 .chk li{list-style:none;margin-left:-18px}.chk li:before{content:"☐ "}
 #cs svg{width:100%;height:auto}</style>
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <header><i class="s1"></i><i class="s2"></i><i class="s3"></i>
@@ -225,7 +221,7 @@ details{background:var(--surf);border:1px solid var(--line);border-radius:16px;p
 <text x="20" y="40" font-size="16" font-weight="700">VDD</text><text x="20" y="235" font-size="16" font-weight="700">GND</text></svg>
 <div class="tw"><table><tr><th></th><th>Pull-up</th><th>Pull-down</th></tr>
 <tr><td>Tranzistory</td><td>PMOS, vedie pri 0 na hradle</td><td>NMOS, vedie pri 1 na hradle</td></tr>
-<tr><td>Zapojenie</td><td colspan="2" style="text-align = center">súčin (·) = sériovo, súčet (+) = paralelne</td></tr>
+<tr><td>Zapojenie</td><td colspan="2" style="text-align: center;">súčin (·) = sériovo, súčet (+) = paralelne</td></tr>
 <tr><td>Z Karnaughovej mapy</td><td>slučky jednotiek, negované premenné</td><td>slučky núl, priame premenné</td></tr></table></div>
 <div class="warn"><b>Kľúčové pravidlo</b>Pull-up je vždy <u>duálna</u> sieť k pull-down: sériové ↔ paralelné. V danom stave vedie len jedna z nich, takže staticky nie je tok prúdu VDD→GND.</div>
 <div class="card"><h3>Šumová imunita</h3>
@@ -455,6 +451,58 @@ details{background:var(--surf);border:1px solid var(--line);border-radius:16px;p
 <li><b>Kruhové počítadlo (n bitov)</b>: n D obvodov v rade, výstup posledného sa vráti na vstup prvého. V reťazci krúži jediná „1“ (inicializovaná resetom/setom prvého, ostatné 0). Má n stavov (nie 2<sup>n</sup>).</li>
 <li><b>Johnsonovo počítadlo</b> je podobné, ale vracia Q̄ posledného → 2n stavov.</li></ul></div>
 <div class="tip"><b>Chyby na zápočte</b>Do otázky „koľko môže počítať“ odpovedz číslom stavov (2<sup>n</sup>) a aj najvyššou hodnotou (2<sup>n</sup>−1). Pri asynchrónnom počítadle sa nezabudni uviesť, z ktorého výstupu je CLK ďalšieho stupňa.</div>
+<div class="hd" style="margin-top:34px"><b>R</b><h2>Registre a čítače (prednáška 11)</h2></div>
+<div class="card tint1"><h3>Registre: pamäť pre N bitov</h3>
+<p>Register je skupina klopných obvodov, ktoré spolu držia N-bitovú informáciu. Najčastejšie sa používa <b>D obvod citlivý na nábežnú hranu</b> (DFF). Reset zaisťuje známu hodnotu po zapnutí. Býva najčastejšie <u>asynchrónny</u> a aktívny v 0 (R̄). Registre sa líšia tým, ako sa do nich <b>zapisuje a ako sa z nich číta</b>.</p></div>
+<div class="grid">
+<div class="card"><h3>Sériový zápis aj čítanie</h3><ul><li>Dáta vstúpia do prvého D obvodu a v každom takte sa posunú o jeden stupeň ďalej.</li><li>Dáta sú oneskorené o <b>N taktov</b>.</li><li>Čítanie je <b>deštruktívne</b>: kým bity vyčítaš, posunú sa preč.</li></ul></div>
+<div class="card"><h3>Paralelný zápis aj čítanie</h3><ul><li>Najčastejší typ.</li><li>Všetky bity sa načítajú naraz (každý D obvod má svoj vstup D<sub>i</sub> a výstup Q<sub>i</sub>, CLK a RST sú spoločné).</li><li>Rýchlosť je obmedzená len oneskorením jedného D obvodu.</li></ul></div></div>
+<div class="card"><h3>Posuvný register</h3>
+<svg viewBox="0 0 360 120" role="img" aria-label="Posuvný register sériovo na paralelne">
+<text x="2" y="48" font-size="12">DATA IN</text>
+<g id="sr"></g>
+<line x1="20" y1="100" x2="350" y2="100" class="gl" stroke="var(--c5)"/><text x="4" y="104" font-size="11">CLK</text></svg>
+<ul><li><b>S → P</b> (sériovo dnu, paralelne von): dáta zapíšeš sériovo v N taktoch. Potom ich prečítaš naraz z výstupov Q<sub>0</sub> až Q<sub>3</sub>. Použitie: dátové kanály, zbernice, CPU.</li>
+<li><b>P → S</b> (paralelne dnu, sériovo von): pred každý D obvod (okrem prvého) pribudne <b>MUX</b>. Riadiaci signál READ prepína: <i>zápis</i> (MUX pustí paralelný vstup D<sub>i</sub>) alebo <i>čítanie</i> (MUX pustí výstup predošlého stupňa, takže sa bity posúvajú k DATA OUT). Čítanie je deštruktívne a register sa pri ňom plní hodnotou z D<sub>0</sub>.</li></ul></div>
+
+<div class="card tint5"><h3>Čítač: základné pojmy</h3>
+<ul><li><b>Čítač</b> počíta počet udalostí, najčastejšie taktov hodín.</li><li><b>Mód</b> = počet stavov, <b>kapacita</b> = najvyššie číslo, <b>krok</b> = o koľko sa mení. Čítač 0 až 7: mód 8, kapacita 7, krok 1.</li><li>Rozdelenie: synchrónny / asynchrónny, nahor / nadol. Špeciálne: dekadický, kruhový, Johnsonov.</li><li>N D obvodov dá najviac <b>2<sup>N</sup></b> stavov.</li></ul></div>
+
+<div class="card"><h3>Návrh synchrónneho čítača vpred 0 až 7 (3 D obvody)</h3>
+<p><b>Postup:</b> tabuľka prechodov → D = nasledujúci stav → K-mapy → rovnice. Pri D obvode je budenie jednoduché, lebo D sa rovná cieľovému bitu.</p>
+<div class="tw"><table style="min-width:380px"><tr><th>Q2Q1Q0 teraz</th><th>ďalší</th><th>D2 D1 D0</th></tr>
+<tr><td>000</td><td>001</td><td>0 0 1</td></tr><tr><td>001</td><td>010</td><td>0 1 0</td></tr><tr><td>010</td><td>011</td><td>0 1 1</td></tr><tr><td>011</td><td>100</td><td>1 0 0</td></tr>
+<tr><td>100</td><td>101</td><td>1 0 1</td></tr><tr><td>101</td><td>110</td><td>1 1 0</td></tr><tr><td>110</td><td>111</td><td>1 1 1</td></tr><tr><td>111</td><td>000</td><td>0 0 0</td></tr></table></div>
+<span class="f fb">D0 = Q̄0</span><span class="f fb">D1 = Q1 ⊕ Q0</span><span class="f fb">D2 = Q2 ⊕ (Q1·Q0)</span>
+<div class="tip"><b>Prečo to takto vyjde</b>Bit sa preklopí práve vtedy, keď sú všetky nižšie bity 1. Q0 sa preklápa vždy, Q1 keď Q0=1, Q2 keď Q1·Q0=1. XOR hovorí „zmeň bit, ak je podmienka splnená“. Ten istý postup platí pre <u>akýkoľvek</u> synchrónny čítač.</div>
+<p><b>Schéma:</b> 3 D obvody so spoločným CLK a RST̄. Do D0 ide Q̄0, do D1 XOR(Q0, Q1), do D2 XOR(Q2, AND(Q0, Q1)).</p>
+<svg viewBox="0 0 400 190" id="tm" role="img" aria-label="Časový diagram čítača 0 až 7"></svg>
+<p>Čítač je zároveň <b>delička frekvencie</b>: f<sub>CLK</sub> = 2·f<sub>Q0</sub>, f<sub>Q0</sub> = 2·f<sub>Q1</sub>, f<sub>Q1</sub> = 2·f<sub>Q2</sub>.</p></div>
+
+<div class="card"><h3>Asynchrónny čítač: kaskáda deličiek</h3>
+<ul><li>Hodiny riadia <b>iba LSB</b> (najnižší bit). Každý ďalší stupeň dostáva hodiny z výstupu predošlého, čiže „nezávisle od CLK“.</li><li>Základ: <b>TPO</b> (T obvod, T=1) ako delička frekvencie. Vyrobíš ho z D obvodu so spätnou väzbou Q̄ → D, alebo z JK s J=K=1.</li><li><b>Vpred</b> (D obvod, nábežná hrana): CLK ďalšieho stupňa je <b>Q̄</b> predošlého, a Q̄ je to, čo sa „dekrementuje“. Keď Q̄0 klesne z 1 na 0, nastane nábežná hrana Q0 a tá sa spočíta, ale hodiny ďalšieho stupňa dostanú Q̄0.</li><li><b>Vzad</b>: CLK ďalšieho stupňa je <b>Q</b> predošlého (Q̄ sa vtedy „inkrementuje“).</li><li>Vždy sa reset RST̄ privádza na všetky obvody naraz.</li></ul>
+<div class="warn"><b>Nevýhoda</b>Oneskorenia sa pri každom stupni sčítajú. Pri prechode napr. 011 → 100 sa bity zmenia po sebe a krátko vidno nesprávne stavy (hazardy).</div></div>
+
+<div class="card tint2"><h3>Neúplné čítače: skrátenie cyklu</h3>
+<p>Ak je mód ≠ 2<sup>N</sup>, treba cyklus skrátiť pomocou set/reset. Obsah sa prepíše vopred určenou hodnotou (najčastejšie nulou, ale môže to byť aj napr. 5).</p>
+<ul><li><b>Synchrónny</b> (re)set: zaberie až pri nasledujúcej hrane hodín.</li><li><b>Asynchrónny</b> (re)set: zaberie okamžite, kedykoľvek.</li></ul>
+<h3 style="margin-top:12px">Príklad: asynchrónny čítač vpred 0 až 5 (mód 6)</h3>
+<ul><li>Potrebuješ 3 D obvody. Stavy 110 a 111 sa nepoužívajú (v tabuľke X).</li><li>Čítač dôjde do <b>110</b>, kombinačný obvod to zistí a pošle <b>asynchrónny reset</b>, ktorý ho hneď vráti na 000. Stav 110 trvá len veľmi krátko.</li><li>Reset je aktívny v 0 a v K-mape ho zapíšeš pre stav 110 ako 0 (stav 111 je X):</li></ul>
+<span class="f fb">RST̄ = <span class="n">Q2·Q1</span> = Q̄2 + Q̄1 (jedno NAND)</span>
+<p>Q0 nemusíš sledovať, lebo 111 sa nevyskytne a X sa dá využiť na zjednodušenie.</p>
+<p><b>Interný a externý reset:</b> RST̄ je interný (počítadlo ho generuje samo), MR̄ (Master Reset) je externý hlavný reset. Oba majú ovládať R̄ obvodov, a pretože sú aktívne v 0, spojíš ich cez AND:</p>
+<span class="f fb">R̄ = RST̄ · MR̄</span>
+<p>Reset sa spustí, keď je aktívny <i>ktorýkoľvek</i> z nich (tabuľka: R̄=0 pre MR̄=0 alebo RST̄=0).</p></div>
+
+<div class="grid">
+<div class="card tint4"><h3>Dekadický čítač</h3><ul><li>Počíta 0 až 9 (vpred alebo vzad), mód 10.</li><li>Je to čítač s <b>BCD</b> (každá desiatková číslica = 4 bity). Číslo 134 je 0001 0011 0100.</li><li>Vstupy CLK, EN̄ (povolenie, aktívne v 0), RST̄. Výstup je 10 liniek 0 až 9 (jedna aktívna) alebo 4 bity.</li><li>Vnútorný čítač môže byť synchrónny aj asynchrónny.</li></ul></div>
+<div class="card tint1"><h3>Kruhový čítač (one-hot)</h3><ul><li>N D obvodov v rade, výstup posledného ide späť na vstup prvého. Krúži jedna „1“.</li><li>Prvý obvod je <b>setovaný</b> (S̄), ostatné sú resetované. Stavy 4 bity: 1000 → 0100 → 0010 → 0001 → 1000.</li><li><b>N obvodov = N stavov</b> (nízka hustota stavov). Používa sa pri testovaní.</li></ul></div></div>
+<div class="card"><h3>Johnsonov čítač</h3>
+<p>Ako kruhový, ale do prvého obvodu sa vracia <b>negovaný posledný bit</b> (Q̄3 → D0). Register sa najprv zaplní jednotkami a potom ich „vyčíta“ nulami. <b>N obvodov = 2N stavov.</b></p>
+<div class="tw"><table style="min-width:320px"><tr><th>Stav</th><th>Q0</th><th>Q1</th><th>Q2</th><th>Q3</th></tr>
+<tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>1</td><td>1</td><td>0</td><td>0</td></tr><tr><td>3</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>4</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>5</td><td>0</td><td>1</td><td>1</td><td>1</td></tr><tr><td>6</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table></div>
+<p style="margin:8px 0 0">Používa sa pri testovaní. Výhoda oproti kruhovému: viac stavov z rovnakého počtu obvodov a jednoduchá logika dekódovania.</p></div>
 </section>
 <section id="gen" class="k5">
 <div class="hd"><b>?</b><h2>Generátor otázok zo zápočtov</h2></div>
@@ -519,6 +567,12 @@ var bank=[
 ["Kreslenie","Nakreslite schému 5-bitového asynchrónneho počítadla vpred pomocou D obvodov. Do koľko môže počítať?","<ul class=chk><li>5 D obvodov, Q̄ každého späť na jeho D (preklápanie)</li><li>CLK iba na prvý, ďalší z Q alebo Q̄ predošlého podľa hrany (tabuľka v kapitole Počítadlá)</li></ul>Maximálne <b>32 stavov</b> (0 až 31)."],
 ["Kreslenie","Nakreslite schému 3-bitového asynchrónneho počítadla vzad pomocou D obvodov. Do koľko môže počítať?","<ul class=chk><li>3 D obvody so spätnou väzbou Q̄→D</li><li>smer „nadol“: pri dobežnej hrane CLK z Q̄, pri nábežnej z Q</li></ul>Maximálne <b>8 stavov</b> (7 až 0)."],
 ["Kreslenie","Nakreslite blokovú schému Mealyho (alebo Moorovho) automatu a definujte jeho funkciu v čase.","<ul class=chk><li>kombinačný blok, register s CLK a Reset, spätná väzba stavu</li><li>Mealy: z = λ(s(t), x(t)); Moore: z = μ(s(t))</li><li>Moore má dva bloky (δ pred registrom, μ za registrom)</li></ul>"],
+["Teória","Aký BCD kód má číslo 134? Koľko bitov treba na desiatkové číslo s 3 číslicami?","BCD: <b>0001 0011 0100</b>. Každá desiatková číslica má 4 bity, teda 3 číslice = 12 bitov."],
+["Teória","Čo je rozdiel medzi kruhovým a Johnsonovým čítačom? Koľko stavov má každý pri 5 D obvodoch?","Kruhový vracia Q posledného na D prvého, má <b>5 stavov</b> (jedna 1 krúži, prvý obvod je setovaný). Johnsonov vracia Q̄ posledného, má <b>10 stavov</b>."],
+["Teória","Navrhnite asynchrónny čítač vpred od 0 do 5. Kedy a ako ho resetujete?","3 D obvody v kaskáde. Reset pri vstupe do stavu <b>110</b>: RST̄ = NAND(Q2, Q1) (aktívny v 0). S externým MR̄: R̄ = RST̄·MR̄ cez AND."],
+["Teória","Čo je mód a kapacita čítača? Aké sú pre čítač 0 až 7?","Mód = počet stavov (<b>8</b>), kapacita = najvyššie číslo (<b>7</b>), krok = 1."],
+["Teória","Zapíšte rovnice D2, D1, D0 synchrónneho čítača vpred 0 až 7.","<b>D0 = Q̄0, D1 = Q1⊕Q0, D2 = Q2⊕(Q1·Q0)</b>. Bit sa preklopí, keď sú všetky nižšie bity 1."],
+["Teória","Čo je rozdiel medzi synchrónnym a asynchrónnym resetom?","Synchrónny zaberie až pri najbližšej hrane hodín, asynchrónny okamžite v ľubovoľnom čase."],
 ["Kreslenie","Napíšte tabuľku stavov pre konečný automat z diagramu a zredukujte ho.","<ul class=chk><li>riadok = stav, stĺpec = vstup, bunka = nasledujúci stav/výstup</li><li>redukcia: skupiny podľa výstupov, potom podľa cieľov</li><li>nový diagram so zlúčenými stavmi</li></ul>"]
 ];
 var all=bank.map(function(b){return b}).concat([]);
@@ -591,5 +645,25 @@ for(var i=0;i<4;i++){var x=10+88*i;o+='<line class="gl" style="stroke-dasharray:
 T(12,214,"čiarkovane: Pi ide aj do súčtovej XOR",0);
 out("s-cl","0 0 360 222","Carry look-ahead");
 })();
-</script></body>
+</script><script>
+(function(){
+var s="",i,x;
+for(i=0;i<4;i++){x=40+i*78;
+s+='<rect x="'+x+'" y="22" width="56" height="64" rx="5" class="gs"/><text x="'+(x+6)+'" y="40" font-size="12">D</text><text x="'+(x+36)+'" y="40" font-size="12">Q</text><text x="'+(x+6)+'" y="80" font-size="11">&gt;C</text>';
+if(i<3)s+='<line class="gl" x1="'+(x+56)+'" y1="34" x2="'+(x+78)+'" y2="34"/>';
+s+='<line class="gl" x1="'+(x+28)+'" y1="86" x2="'+(x+28)+'" y2="100"/><circle cx="'+(x+28)+'" cy="100" r="3" fill="var(--ink)"/>';
+s+='<line class="gl" x1="'+(x+36)+'" y1="34" x2="'+(x+36)+'" y2="10"/><text x="'+(x+30)+'" y="8" font-size="11">Q'+i+'</text>';}
+s+='<line class="gl" x1="30" y1="34" x2="40" y2="34"/>';
+document.getElementById("sr").innerHTML=s;
+var w=40,x0=50,o="",nm=["CLK","Q0","Q1","Q2"],k,j;
+function path(f,y){var d="M"+x0+","+(f(0)?y:y+22),v=f(0);
+for(var t=0;t<16;t++){var xx=x0+t*w/2,nv=f(t);if(nv!=v){d+="H"+xx+"V"+(nv?y:y+22);v=nv}}
+return d+"H"+(x0+8*w)}
+var sig=[function(t){return t%2==0},function(t){return (Math.floor(t/2)&1)==1},function(t){return (Math.floor(t/2)>>1&1)==1},function(t){return (Math.floor(t/2)>>2&1)==1}];
+sig.forEach(function(f,n){var y=8+n*40;o+='<text x="4" y="'+(y+16)+'" font-size="12" font-weight="700">'+nm[n]+'</text><path class="gl" stroke="'+["var(--c5)","var(--c1)","var(--c2)","var(--c3)"][n]+'" d="'+path(f,y)+'"/>'});
+for(k=0;k<8;k++){o+='<line x1="'+(x0+k*w+w/2*0)+'" y1="4" x2="'+(x0+k*w)+'" y2="170" stroke="var(--line)" stroke-dasharray="2 3"/><text x="'+(x0+k*w+16)+'" y="186" font-size="13" font-weight="700">'+k+'</text>'}
+document.getElementById("tm").innerHTML=o;
+})();
+</script>
+</body>
 </html>
